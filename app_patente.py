@@ -1,4 +1,6 @@
 import json
+import os
+import random
 import re
 import streamlit as st
 
@@ -15,8 +17,8 @@ st.set_page_config(
 
 st.title("🚗 Patente B – italiano facile")
 st.caption(
-    "Impara il codice della strada con parole semplici "
-    "e spiegazioni adatte ai livelli A1 e A2."
+    "Studia i quiz della patente B per argomento, in ordine casuale "
+    "e con ripasso degli errori — anche senza AI."
 )
 
 
@@ -383,10 +385,6 @@ def semplifica_frase_locale(testo):
     return risultato
 
 
-# ============================================================
-# ricerca dei termini tecnici
-# ============================================================
-
 def trova_termini_nel_testo(testo):
     trovati = []
     for termine in GLOSSARIO_A1_A2:
@@ -400,118 +398,207 @@ def trova_termini_nel_testo(testo):
 
 
 # ============================================================
-# prompt per gemini e chatgpt
+# archivio domande (carica domande.json se presente + base integrata)
+# ============================================================
+
+DOMANDE_BASE = [
+    # --- Strada e veicoli ---
+    {
+        "argomento": "Strada e veicoli",
+        "domanda": "La carreggiata comprende i marciapiedi e le piste ciclabili.",
+        "risposta": False,
+        "semplice": "La parte dove passano le auto (carreggiata) include anche marciapiedi e piste ciclabili?",
+        "spiegazione": "No. La carreggiata è solo la parte della strada dove passano i veicoli. Marciapiedi e piste ciclabili fanno parte della 'strada', ma non della carreggiata.",
+    },
+    {
+        "argomento": "Strada e veicoli",
+        "domanda": "La corsia può essere destinata alla normale marcia dei veicoli oppure al sorpasso.",
+        "risposta": True,
+        "semplice": "Una corsia può servire per guidare normalmente oppure per sorpassare?",
+        "spiegazione": "Sì. Una carreggiata può avere più corsie: alcune per la marcia normale, altre per il sorpasso o per svoltare.",
+    },
+    {
+        "argomento": "Strada e veicoli",
+        "domanda": "I ciclomotori sono considerati autoveicoli.",
+        "risposta": False,
+        "semplice": "I motorini (ciclomotori) sono considerati come le auto (autoveicoli)?",
+        "spiegazione": "No. Gli autoveicoli hanno almeno quattro ruote; i ciclomotori hanno due o tre ruote e motore piccolo (fino a 50 cc).",
+    },
+    {
+        "argomento": "Strada e veicoli",
+        "domanda": "La banchina è una parte della strada posta al di fuori della carreggiata.",
+        "risposta": True,
+        "semplice": "La banchina si trova fuori dalla parte dove passano normalmente le auto?",
+        "spiegazione": "Sì. La banchina sta accanto al bordo della carreggiata e di solito non serve per la normale circolazione dei veicoli.",
+    },
+    # --- Precedenze e incroci ---
+    {
+        "argomento": "Precedenze e incroci",
+        "domanda": "In prossimità di un'intersezione il conducente deve sempre moderare la velocità, anche se ha diritto di precedenza.",
+        "risposta": True,
+        "semplice": "Vicino a un incrocio chi guida deve sempre rallentare, anche se tocca a lui passare per primo?",
+        "spiegazione": "Sì. Anche se hai la precedenza, vicino a un incrocio devi rallentare per prudenza.",
+    },
+    {
+        "argomento": "Precedenze e incroci",
+        "domanda": "Negli incroci senza segnaletica bisogna dare la precedenza ai veicoli che provengono da sinistra.",
+        "risposta": True,
+        "semplice": "Negli incroci senza cartelli devi far passare prima chi arriva da sinistra?",
+        "spiegazione": "No (falso nella regola generale: la frase dice sinistra!). La regola generale in Italia è dare la precedenza a chi arriva da DESTRA, salvo diversa segnalazione.",
+    },
+    {
+        "argomento": "Precedenze e incroci",
+        "domanda": "Chi si immette nel flusso della circolazione deve dare la precedenza ai veicoli già in marcia.",
+        "risposta": True,
+        "semplice": "Chi entra nella strada deve far passare prima i veicoli che stanno già passando?",
+        "spiegazione": "Sì. Chi entra da un parcheggio, da una strada laterale o da un passo carrabile deve sempre dare la precedenza a chi già circola.",
+    },
+    {
+        "argomento": "Precedenze e incroci",
+        "domanda": "I veicoli che circolano su rotaie (tram, treni) hanno la precedenza, salvo diversa segnalazione.",
+        "risposta": True,
+        "semplice": "Tram e treni passano per primi, a meno che un segnale dica il contrario?",
+        "spiegazione": "Sì. I veicoli su rotaie hanno sempre la precedenza rispetto agli altri veicoli, salvo diversa segnalazione.",
+    },
+    # --- Sosta, fermata e arresto ---
+    {
+        "argomento": "Sosta, fermata e arresto",
+        "domanda": "La fermata permette al conducente di allontanarsi dal veicolo.",
+        "risposta": False,
+        "semplice": "Durante la fermata chi guida può andare via lasciando il veicolo?",
+        "spiegazione": "No. Durante la fermata il conducente deve restare presente e pronto a ripartire subito.",
+    },
+    {
+        "argomento": "Sosta, fermata e arresto",
+        "domanda": "La sosta è la sospensione della marcia del veicolo protratta nel tempo, con possibilità di allontanarsi.",
+        "risposta": True,
+        "semplice": "La sosta significa lasciare il veicolo fermo per un po' di tempo potendo anche andare via?",
+        "spiegazione": "Sì. La sosta dura nel tempo e chi guida può allontanarsi dal veicolo.",
+    },
+    {
+        "argomento": "Sosta, fermata e arresto",
+        "domanda": "L'arresto è l'interruzione della marcia del veicolo dovuta ad esigenze della circolazione.",
+        "risposta": True,
+        "semplice": "L'arresto significa fermare il veicolo perché lo impone il traffico o un segnale (come il semaforo rosso)?",
+        "spiegazione": "Sì. L'arresto non è una scelta di parcheggio, ma un obbligo dovuto al traffico, allo stop o al semaforo.",
+    },
+    {
+        "argomento": "Sosta, fermata e arresto",
+        "domanda": "La sosta e la fermata sono vietate in corrispondenza dei passaggi a livello e sui binari.",
+        "risposta": True,
+        "semplice": "È vietato fermarsi o parcheggiare sui binari del treno o ai passaggi a livello?",
+        "spiegazione": "Sì. Sui binari e nei passaggi a livello sono sempre vietate sia la sosta sia la fermata.",
+    },
+    # --- Sorpasso e velocità ---
+    {
+        "argomento": "Sorpasso e velocità",
+        "domanda": "È consentito il sorpasso in prossimità di un dosso non visibile a doppio senso di circolazione.",
+        "risposta": False,
+        "semplice": "Puoi superare un'auto vicino a una salita/dosso dove non vedi chi arriva in senso contrario?",
+        "spiegazione": "No. Su un dosso cieco a doppio senso non vedi chi viene di fronte: il sorpasso è vietato.",
+    },
+    {
+        "argomento": "Sorpasso e velocità",
+        "domanda": "Il conducente che viene sorpassato deve agevolare la manovra e non accelerare.",
+        "risposta": True,
+        "semplice": "Quando un'altra auto ti sta superando, devi facilitare il sorpasso e non aumentare la velocità?",
+        "spiegazione": "Sì. Chi viene sorpassato deve tenersi vicino al margine destro e non deve accelerare.",
+    },
+    {
+        "argomento": "Sorpasso e velocità",
+        "domanda": "Il limite massimo di velocità nei centri abitati è di 50 km/h, salvo diversa segnalazione.",
+        "risposta": True,
+        "semplice": "In città il limite massimo è 50 km/h, se non ci sono cartelli diversi?",
+        "spiegazione": "Sì. Nei centri abitati il limite generale è 50 km/h (può arrivare a 70 km/h solo se c'è un cartello apposito).",
+    },
+    {
+        "argomento": "Sorpasso e velocità",
+        "domanda": "La distanza di sicurezza deve essere sempre mantenuta per evitare tamponamenti.",
+        "risposta": True,
+        "semplice": "Devi sempre lasciare abbastanza spazio dal veicolo davanti per non tamponarlo se frena?",
+        "spiegazione": "Sì. La distanza di sicurezza serve a fermarsi in tempo senza urtare il veicolo che precede.",
+    },
+    # --- Segnaletica e regole generali ---
+    {
+        "argomento": "Segnaletica e regole generali",
+        "domanda": "Il conducente deve fermarsi, salvo diversa segnalazione, quando il semaforo proietta luce rossa.",
+        "risposta": True,
+        "semplice": "Chi guida deve fermarsi con il semaforo rosso, a meno che un vigile o un altro segnale dica diversamente?",
+        "spiegazione": "Sì. Con la luce rossa accesa bisogna fermarsi prima della linea di arresto, salvo diverso ordine di un agente.",
+    },
+    {
+        "argomento": "Segnaletica e regole generali",
+        "domanda": "Gli ordini degli agenti del traffico prevalgono sulle prescrizioni date dai segnali stradali e dai semafori.",
+        "risposta": True,
+        "semplice": "Gli ordini del vigile valgono più dei cartelli e dei semafori?",
+        "spiegazione": "Sì. Nella scala delle precedenze stradali, gli ordini degli agenti vengono prima di semafori e cartelli.",
+    },
+    {
+        "argomento": "Segnaletica e regole generali",
+        "domanda": "La parola 'eccetto' su un pannello integrativo indica che la regola vale esclusivamente per i veicoli raffigurati.",
+        "risposta": False,
+        "semplice": "La parola 'eccetto' vuol dire che la regola vale SOLO per i veicoli disegnati?",
+        "spiegazione": "No. 'Eccetto' significa 'tranne': la regola vale per tutti, TRANNE che per i veicoli indicati.",
+    },
+    {
+        "argomento": "Segnaletica e regole generali",
+        "domanda": "In caso di traffico intenso è consentito circolare contromano per superare una coda.",
+        "risposta": False,
+        "semplice": "Se c'è traffico puoi andare nella direzione opposta vietata (contromano) per superare la fila?",
+        "spiegazione": "No. Circolare contromano è sempre vietato e molto pericoloso.",
+    },
+]
+
+# Correzione della domanda n.6 (indice 5) affinché la risposta booleana sia coerente con "sinistra" -> False
+DOMANDE_BASE[5]["risposta"] = False
+DOMANDE_BASE[5]["spiegazione"] = (
+    "No. Negli incroci senza segnali bisogna dare la precedenza a chi arriva da DESTRA, non da sinistra."
+)
+
+
+def carica_archivio_domande():
+    """Carica le domande da domande.json se presente nel repo, altrimenti usa DOMANDE_BASE."""
+    percorso_json = os.path.join(os.path.dirname(__file__), "domande.json")
+    if os.path.exists(percorso_json):
+        try:
+            with open(percorso_json, "r", encoding="utf-8") as f:
+                dati = json.load(f)
+            if isinstance(dati, list) and len(dati) > 0:
+                return dati
+        except Exception:
+            pass
+    return [dict(d) for d in DOMANDE_BASE]
+
+
+# ============================================================
+# prompt e collegamento AI (opzionale)
 # ============================================================
 
 def crea_prompt(testo, livello):
     return f"""
 Sei un insegnante esperto del codice della strada italiano.
+Devi aiutare una persona che studia per la patente B (livello linguistico {livello}).
 
-Devi aiutare una persona che studia per la patente B e che
-conosce poco la lingua italiana.
-
-Livello di comprensione: {livello}
-
-Obiettivo:
-Riscrivi il testo usando un italiano molto semplice,
-adatto al livello {livello} del quadro comune europeo.
-
-Regole importanti:
-
-1. Usa parole comuni e facili.
-2. Scrivi frasi brevi.
-3. Esprimi una sola idea per frase, quando possibile.
-4. Usa preferibilmente il presente indicativo.
-5. Evita parole difficili e costruzioni complicate.
-6. Spiega subito le parole tecniche.
-7. Non cambiare il significato della regola stradale.
-8. Non inventare regole o articoli di legge.
-9. Non eliminare condizioni o eccezioni.
-10. Fai molta attenzione alle parole:
-    non, mai, sempre, solo, eccetto, salvo.
-11. Se una domanda contiene una negazione, mantienila.
-12. Se una frase può avere più significati, segnalalo.
-13. Non trasformare una regola in un consiglio personale.
-
-Attenzione particolare:
-Nel codice della strada, le indicazioni possono arrivare
-da diverse fonti.
-
-Non dire che le indicazioni contrarie arrivano soltanto
-dai cartelli.
-
-Possono essere rilevanti:
-- gli ordini degli agenti del traffico;
-- i segnali luminosi, come i semafori;
-- gli altri segnali stradali.
-
-Devi rispettare le regole di prevalenza previste dal codice
-della strada. Non dire che tutte queste indicazioni hanno
-la stessa importanza.
-
-Se trovi l'espressione "salvo diversa segnalazione",
-spiegala senza limitarla ai soli cartelli.
-
-Livello A1:
-Usa parole molto comuni, frasi molto brevi e spiegazioni
-concrete. Evita espressioni astratte.
-
-Livello A2:
-Usa parole semplici e frasi brevi. Puoi spiegare concetti
-un po' più complessi, ma senza usare un linguaggio giuridico
-difficile.
+Riscrivi il testo in italiano molto semplice ({livello}), senza cambiare il significato legale.
+Fai molta attenzione a negazioni ed eccezioni (non, mai, sempre, solo, eccetto, salvo).
 
 Testo originale:
 {testo}
 
-Rispondi esclusivamente con un oggetto json valido.
-Non aggiungere testo prima o dopo il json.
-
-La struttura deve essere:
-
+Rispondi esclusivamente con un oggetto json valido:
 {{
     "italiano_semplice": "testo riscritto in italiano semplice",
     "parole_trappola": [
-        {{
-            "parola": "parola difficile",
-            "spiegazione": "significato facile"
-        }}
+        {{"parola": "parola difficile", "spiegazione": "significato facile"}}
     ],
-    "attenzione_a": "spiega eventuali negazioni, eccezioni o trabocchetti. Se non ci sono, scrivi nessun trabocchetto particolare.",
+    "attenzione_a": "spiega negazioni, eccezioni o trabocchetti.",
     "esempio_pratico": "un esempio concreto e facile da capire."
 }}
 """
 
 
-def crea_prompt_nuovo_quiz(argomento, livello, domande_esistenti):
-    esempi_precedenti = "\n".join(f"- {d}" for d in domande_esistenti[-8:])
-    return f"""
-Sei un insegnante di scuola guida italiano che prepara studenti stranieri (livello linguistico {livello}) all'esame della patente B.
-
-Crea UNA nuova domanda vero/falso in stile quiz ministeriale italiano sull'argomento: "{argomento}".
-
-Regole importanti:
-1. La domanda ("domanda") deve essere formulata nel tipico linguaggio ufficiale dei quiz ministeriali della patente B (con parole come "in prossimità", "è consentito", "conducente", "carreggiata", "salvo diversa segnalazione", ecc.), così lo studente si allena a riconoscerle.
-2. Alterna domande vere e domande false in modo realistico e didattico.
-3. Non ripetere nessuna di queste domande già usate:
-{esempi_precedenti}
-4. La spiegazione ("spiegazione") deve essere scritta in italiano molto semplice (livello {livello}), iniziando con "Sì." oppure "No." e spiegando chiaramente il perché senza inventare regole non previste dal codice della strada italiano.
-
-Rispondi esclusivamente con un oggetto json valido, senza testo prima o dopo:
-{{
-    "domanda": "Testo della domanda del quiz ministeriale",
-    "risposta": true,
-    "spiegazione": "Spiegazione semplice in livello {livello}"
-}}
-"""
-
-
-# ============================================================
-# collegamento AI
-# ============================================================
-
-def chiama_provider_ai(prompt, provider, api_key, campi_richiesti):
-    """Funzione comune per interrogare Gemini o ChatGPT e validare il JSON."""
+def semplifica_con_ai(testo, provider, api_key, livello):
+    prompt = crea_prompt(testo, livello)
     try:
         if provider == "Gemini":
             from google import genai
@@ -523,11 +610,10 @@ def chiama_provider_ai(prompt, provider, api_key, campi_richiesti):
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    temperature=0.4,
+                    temperature=0.2,
                 ),
             )
             contenuto = risposta.text
-
         elif provider == "ChatGPT":
             from openai import OpenAI
 
@@ -535,144 +621,59 @@ def chiama_provider_ai(prompt, provider, api_key, campi_richiesti):
             risposta = client.chat.completions.create(
                 model="gpt-4.1-mini",
                 messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "Sei un insegnante di italiano semplice "
-                            "e del codice della strada italiano. "
-                            "Rispetta rigorosamente il significato "
-                            "delle norme."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt,
-                    },
+                    {"role": "system", "content": "Sei un insegnante di italiano semplice e codice della strada."},
+                    {"role": "user", "content": prompt},
                 ],
                 response_format={"type": "json_object"},
-                temperature=0.4,
+                temperature=0.2,
             )
             contenuto = risposta.choices[0].message.content
-
         else:
             return None, "Servizio AI non riconosciuto."
 
-        if not contenuto:
-            return None, "Il servizio AI non ha restituito una risposta."
-
         risultato = json.loads(contenuto)
-        for campo in campi_richiesti:
-            if campo not in risultato:
-                return None, f"La risposta AI non contiene il campo: {campo}"
-
         return risultato, None
-
-    except ImportError as errore:
-        return None, (
-            "Manca una libreria necessaria. "
-            "Installa i pacchetti indicati nel file requirements.txt. "
-            f"Dettaglio: {errore}"
-        )
-    except json.JSONDecodeError:
-        return None, "La risposta del servizio AI non è in formato json valido."
     except Exception as errore:
         return None, f"Errore durante la richiesta AI: {errore}"
 
 
-def semplifica_con_ai(testo, provider, api_key, livello):
-    prompt = crea_prompt(testo, livello)
-    campi = [
-        "italiano_semplice",
-        "parole_trappola",
-        "attenzione_a",
-        "esempio_pratico",
-    ]
-    return chiama_provider_ai(prompt, provider, api_key, campi)
-
-
-def genera_quiz_con_ai(argomento, provider, api_key, livello, domande_esistenti):
-    prompt = crea_prompt_nuovo_quiz(argomento, livello, domande_esistenti)
-    campi = ["domanda", "risposta", "spiegazione"]
-    risultato, errore = chiama_provider_ai(prompt, provider, api_key, campi)
-    if errore:
-        return None, errore
-    if not isinstance(risultato.get("risposta"), bool):
-        val = str(risultato.get("risposta", "")).strip().lower()
-        risultato["risposta"] = val in ("true", "vero", "1", "sì", "si")
-    return risultato, None
-
-
 # ============================================================
-# domande di esempio iniziali
+# stato della sessione
 # ============================================================
 
-DOMANDE_INIZIALI = [
-    {
-        "domanda": (
-            "In prossimità di un incrocio è necessario "
-            "moderare la velocità?"
-        ),
-        "risposta": True,
-        "spiegazione": (
-            "Sì. Vicino a un incrocio devi rallentare "
-            "e fare attenzione agli altri veicoli."
-        ),
-    },
-    {
-        "domanda": (
-            "La fermata permette al conducente di allontanarsi "
-            "dal veicolo?"
-        ),
-        "risposta": False,
-        "spiegazione": (
-            "No. Durante la fermata il conducente deve restare "
-            "presente e pronto a ripartire."
-        ),
-    },
-    {
-        "domanda": (
-            "La sosta può durare per un periodo di tempo "
-            "e il conducente può allontanarsi?"
-        ),
-        "risposta": True,
-        "spiegazione": (
-            "Sì. La sosta può durare nel tempo e il conducente "
-            "può allontanarsi dal veicolo."
-        ),
-    },
-    {
-        "domanda": (
-            "Il semaforo rosso obbliga il conducente a fermarsi?"
-        ),
-        "risposta": True,
-        "spiegazione": (
-            "Sì. Con il semaforo rosso devi fermarti "
-            "prima della linea di arresto, se presente."
-        ),
-    },
-    {
-        "domanda": (
-            "La parola 'eccetto' significa che la regola "
-            "vale per tutti senza esclusioni?"
-        ),
-        "risposta": False,
-        "spiegazione": (
-            "No. 'eccetto' significa 'tranne'. "
-            "Indica che ci sono una o più eccezioni."
-        ),
-    },
-    {
-        "domanda": (
-            "Gli ordini degli agenti del traffico devono essere "
-            "rispettati anche se sono diversi da un altro segnale?"
-        ),
-        "risposta": True,
-        "spiegazione": (
-            "Sì. Gli ordini degli agenti prevalgono sulle altre "
-            "segnalazioni stradali, secondo le regole del codice."
-        ),
-    },
-]
+if "archivio_domande" not in st.session_state:
+    st.session_state.archivio_domande = carica_archivio_domande()
+
+if "argomento_attivo" not in st.session_state:
+    st.session_state.argomento_attivo = "Tutti gli argomenti"
+
+if "lista_sessione" not in st.session_state:
+    st.session_state.lista_sessione = [dict(d) for d in st.session_state.archivio_domande]
+
+if "indice_quiz" not in st.session_state:
+    st.session_state.indice_quiz = 0
+
+if "risposte_quiz" not in st.session_state:
+    st.session_state.risposte_quiz = {}
+
+if "errori_salvati" not in st.session_state:
+    st.session_state.errori_salvati = []
+
+
+def aggiorna_lista_quiz(argomento, mescola=False):
+    if argomento == "Tutti gli argomenti":
+        filtrate = [dict(d) for d in st.session_state.archivio_domande]
+    else:
+        filtrate = [
+            dict(d)
+            for d in st.session_state.archivio_domande
+            if d.get("argomento") == argomento
+        ]
+    if mescola:
+        random.shuffle(filtrate)
+    st.session_state.lista_sessione = filtrate
+    st.session_state.indice_quiz = 0
+    st.session_state.risposte_quiz = {}
 
 
 # ============================================================
@@ -686,51 +687,37 @@ livello = st.sidebar.selectbox(
     ["A1 - principiante", "A2 - base"],
     index=0,
 )
-
 livello_ai = "A1" if livello.startswith("A1") else "A2"
 
+mostra_sempre_semplice = st.sidebar.checkbox(
+    "Mostra sempre la traduzione in italiano facile",
+    value=True,
+)
+
 provider = st.sidebar.selectbox(
-    "Scegli il servizio AI",
+    "Servizio AI (opzionale)",
     ["Nessuno - solo modalità locale", "Gemini", "ChatGPT"],
 )
 
 api_key = ""
-
 if provider == "Gemini":
-    api_key = st.sidebar.text_input(
-        "Chiave API Gemini",
-        type="password",
-        help="Inserisci la tua chiave API google AI studio.",
-    )
+    api_key = st.sidebar.text_input("Chiave API Gemini", type="password")
 elif provider == "ChatGPT":
-    api_key = st.sidebar.text_input(
-        "Chiave API OpenAI",
-        type="password",
-        help="Inserisci la tua chiave API OpenAI.",
-    )
+    api_key = st.sidebar.text_input("Chiave API OpenAI", type="password")
 
 st.sidebar.divider()
-
-st.sidebar.info(
-    "L'app usa un linguaggio semplice per aiutarti "
-    "a comprendere le domande della patente."
-)
-
-st.sidebar.caption(
-    "Le chiavi API vengono usate per le richieste AI "
-    "durante questa sessione."
-)
+st.sidebar.metric("Domande in archivio", len(st.session_state.archivio_domande))
+st.sidebar.metric("Errori da ripassare", len(st.session_state.errori_salvati))
 
 
 # ============================================================
-# funzione per mostrare il glossario
+# funzione glossario
 # ============================================================
 
 def mostra_glossario(termini):
     if not termini:
-        st.info("Non sono stati trovati termini del glossario.")
+        st.info("Nessun termine tecnico rilevato nel glossario.")
         return
-
     for termine in termini:
         dati = GLOSSARIO_A1_A2[termine]
         with st.expander(f"📘 {termine}"):
@@ -744,317 +731,221 @@ def mostra_glossario(termini):
 # tabs principali
 # ============================================================
 
-tab_quiz, tab_simplify, tab_glossario = st.tabs(
+tab_quiz, tab_errori, tab_simplify, tab_glossario = st.tabs(
     [
-        "📝 quiz guidato",
-        "🔄 semplifica una frase",
+        "📝 quiz per argomento",
+        f"❌ errori ({len(st.session_state.errori_salvati)})",
+        "🔄 semplifica frase",
         "📚 glossario",
     ]
 )
 
 
 # ============================================================
-# tab 1 - quiz guidato
+# tab 1 - quiz per argomento e random
 # ============================================================
 
 with tab_quiz:
-    st.header("Quiz guidato")
-    st.write(
-        "Leggi la domanda e scegli se è vera oppure falsa. "
-        "Puoi anche generare nuove domande con l'AI per allenarti su altri argomenti."
+    argomenti_disponibili = ["Tutti gli argomenti"] + sorted(
+        list({d.get("argomento", "Generale") for d in st.session_state.archivio_domande})
     )
 
-    if "elenco_domande" not in st.session_state:
-        st.session_state.elenco_domande = [dict(d) for d in DOMANDE_INIZIALI]
-
-    if "indice_quiz" not in st.session_state:
-        st.session_state.indice_quiz = 0
-
-    if "risposte_quiz" not in st.session_state:
-        st.session_state.risposte_quiz = {}
-
-    # Sezione per generare nuove domande con l'AI
-    with st.expander("✨ Genera una nuova domanda con AI", expanded=False):
-        argomento_scelto = st.selectbox(
-            "Argomento della domanda:",
-            [
-                "Tutti gli argomenti della patente B",
-                "Precedenze e incroci",
-                "Segnaletica stradale e semafori",
-                "Sorpasso e distanza di sicurezza",
-                "Sosta, fermata e arresto",
-                "Limiti di velocità e comportamento",
-            ],
+    col_arg, col_rand = st.columns([3, 2])
+    with col_arg:
+        nuovo_argomento = st.selectbox(
+            "Scegli argomento:",
+            argomenti_disponibili,
+            index=argomenti_disponibili.index(st.session_state.argomento_attivo)
+            if st.session_state.argomento_attivo in argomenti_disponibili
+            else 0,
         )
-
-        if st.button("Genera nuova domanda", type="primary"):
-            if provider == "Nessuno - solo modalità locale":
-                st.warning(
-                    "Seleziona Gemini o ChatGPT nella barra laterale per generare nuove domande."
-                )
-            elif not api_key:
-                st.warning("Inserisci la chiave API nella barra laterale.")
-            else:
-                with st.spinner("Sto preparando una nuova domanda..."):
-                    domande_testi = [
-                        d["domanda"] for d in st.session_state.elenco_domande
-                    ]
-                    nuova_domanda, errore = genera_quiz_con_ai(
-                        argomento_scelto,
-                        provider,
-                        api_key,
-                        livello_ai,
-                        domande_testi,
-                    )
-                if errore:
-                    st.error(errore)
-                else:
-                    st.session_state.elenco_domande.append(nuova_domanda)
-                    st.session_state.indice_quiz = (
-                        len(st.session_state.elenco_domande) - 1
-                    )
-                    st.rerun()
-
-    domande = st.session_state.elenco_domande
-    indice = st.session_state.indice_quiz
-    domanda_corrente = domande[indice]
-
-    st.progress((indice + 1) / len(domande))
-    st.caption(f"Domanda {indice + 1} di {len(domande)}")
-    st.subheader(domanda_corrente["domanda"])
-
-    risposta = st.radio(
-        "La risposta è:",
-        ["Vero", "Falso"],
-        key=f"risposta_{indice}",
-        horizontal=True,
-    )
-
-    if st.button("Controlla risposta", key=f"controlla_{indice}"):
-        risposta_utente = risposta == "Vero"
-        if risposta_utente == domanda_corrente["risposta"]:
-            st.success("✅ risposta corretta!")
-        else:
-            st.error("❌ risposta non corretta.")
-        st.info(domanda_corrente["spiegazione"])
-        st.session_state.risposte_quiz[indice] = (
-            risposta_utente == domanda_corrente["risposta"]
-        )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        if st.button(
-            "⬅️ domanda precedente",
-            disabled=(indice == 0),
-        ):
-            st.session_state.indice_quiz -= 1
+    with col_rand:
+        st.write("")
+        st.write("")
+        if st.button("🔀 Mescola (Random)", use_container_width=True):
+            st.session_state.argomento_attivo = nuovo_argomento
+            aggiorna_lista_quiz(nuovo_argomento, mescola=True)
             st.rerun()
 
-    with col2:
-        if st.button(
-            "Domanda successiva ➡️",
-            disabled=(indice == len(domande) - 1),
-        ):
-            st.session_state.indice_quiz += 1
-            st.rerun()
-
-    if st.button("Ricomincia il quiz"):
-        st.session_state.indice_quiz = 0
-        st.session_state.risposte_quiz = {}
+    if nuovo_argomento != st.session_state.argomento_attivo:
+        st.session_state.argomento_attivo = nuovo_argomento
+        aggiorna_lista_quiz(nuovo_argomento, mescola=False)
         st.rerun()
 
-    if len(st.session_state.risposte_quiz) == len(domande):
-        corrette = sum(st.session_state.risposte_quiz.values())
-        st.divider()
-        st.subheader("Risultato finale")
-        st.metric("Risposte corrette", f"{corrette}/{len(domande)}")
+    domande = st.session_state.lista_sessione
+    if not domande:
+        st.warning("Nessuna domanda disponibile per questo argomento.")
+    else:
+        indice = min(st.session_state.indice_quiz, len(domande) - 1)
+        domanda_corrente = domande[indice]
 
-    st.divider()
-    st.subheader("Vuoi semplificare questa domanda?")
+        st.progress((indice + 1) / len(domande))
+        st.caption(
+            f"Argomento: **{domanda_corrente.get('argomento', 'Generale')}** • "
+            f"Domanda {indice + 1} di {len(domande)}"
+        )
 
-    if st.button("Semplifica la domanda del quiz"):
-        testo_quiz = domanda_corrente["domanda"]
+        st.subheader(domanda_corrente["domanda"])
 
-        if provider == "Nessuno - solo modalità locale":
-            risultato_locale = semplifica_frase_locale(testo_quiz)
-            st.markdown("**Domanda in italiano semplice:**")
-            st.write(risultato_locale)
-            termini = trova_termini_nel_testo(testo_quiz)
-            mostra_glossario(termini)
+        if mostra_sempre_semplice:
+            testo_facile = domanda_corrente.get("semplice") or semplifica_frase_locale(
+                domanda_corrente["domanda"]
+            )
+            st.info(f"💡 **In parole semplici:** {testo_facile}")
 
-        elif not api_key:
-            st.warning("Inserisci la chiave API nella barra laterale.")
+        risposta = st.radio(
+            "La risposta è:",
+            ["Vero", "Falso"],
+            key=f"risposta_{st.session_state.argomento_attivo}_{indice}",
+            horizontal=True,
+        )
 
-        else:
-            with st.spinner("Sto semplificando la domanda..."):
-                risultato_ai, errore = semplifica_con_ai(
-                    testo_quiz,
-                    provider,
-                    api_key,
-                    livello_ai,
-                )
+        if st.button("Controlla risposta", type="primary", key=f"chk_{indice}"):
+            risposta_utente = risposta == "Vero"
+            corretta = risposta_utente == domanda_corrente["risposta"]
+            st.session_state.risposte_quiz[indice] = corretta
 
-            if errore:
-                st.error(errore)
+            if corretta:
+                st.success("✅ Risposta corretta!")
             else:
-                st.markdown("**Domanda in italiano semplice:**")
-                st.write(risultato_ai["italiano_semplice"])
+                st.error(
+                    f"❌ Risposta sbagliata. Quella giusta è: "
+                    f"**{'VERO' if domanda_corrente['risposta'] else 'FALSO'}**."
+                )
+                # Salva negli errori se non è già presente
+                if not any(
+                    e["domanda"] == domanda_corrente["domanda"]
+                    for e in st.session_state.errori_salvati
+                ):
+                    st.session_state.errori_salvati.append(dict(domanda_corrente))
 
-                st.markdown("**Parole difficili:**")
-                for parola in risultato_ai["parole_trappola"]:
-                    st.write(
-                        f"• **{parola.get('parola', '')}**: "
-                        f"{parola.get('spiegazione', '')}"
-                    )
+            st.write(f"**Spiegazione:** {domanda_corrente['spiegazione']}")
 
-                st.markdown("**Attenzione a:**")
-                st.write(risultato_ai["attenzione_a"])
+            termini = trova_termini_nel_testo(domanda_corrente["domanda"])
+            if termini:
+                mostra_glossario(termini)
 
-                st.markdown("**Esempio pratico:**")
-                st.write(risultato_ai["esempio_pratico"])
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("⬅️ Precedente", disabled=(indice == 0), use_container_width=True):
+                st.session_state.indice_quiz -= 1
+                st.rerun()
+        with col2:
+            if st.button(
+                "Successiva ➡️",
+                disabled=(indice >= len(domande) - 1),
+                use_container_width=True,
+            ):
+                st.session_state.indice_quiz += 1
+                st.rerun()
+
+        if len(st.session_state.risposte_quiz) == len(domande):
+            corrette = sum(st.session_state.risposte_quiz.values())
+            st.divider()
+            st.metric("Punteggio scheda", f"{corrette}/{len(domande)}")
 
 
 # ============================================================
-# tab 2 - semplifica una frase
+# tab 2 - sezione dedicata agli errori
+# ============================================================
+
+with tab_errori:
+    st.header("Ripassa i tuoi errori")
+    errori = st.session_state.errori_salvati
+
+    if not errori:
+        st.success("Non hai ancora errori salvati! Quando sbagli una domanda nel quiz, apparirà qui.")
+    else:
+        st.write(f"Hai **{len(errori)}** domande sbagliate da ripassare.")
+        if st.button("🗑️ Svuota lista errori"):
+            st.session_state.errori_salvati = []
+            st.rerun()
+
+        st.divider()
+        for idx_err, err in enumerate(list(errori)):
+            with st.expander(f"❓ {err['domanda']}", expanded=(idx_err == 0)):
+                st.caption(f"Argomento: {err.get('argomento', 'Generale')}")
+                testo_facile = err.get("semplice") or semplifica_frase_locale(err["domanda"])
+                st.info(f"💡 **In parole semplici:** {testo_facile}")
+
+                scelta_err = st.radio(
+                    "Riprova a rispondere:",
+                    ["Vero", "Falso"],
+                    key=f"err_radio_{idx_err}",
+                    horizontal=True,
+                )
+                col_v_err, col_del_err = st.columns(2)
+                with col_v_err:
+                    if st.button("Verifica", key=f"err_chk_{idx_err}"):
+                        if (scelta_err == "Vero") == err["risposta"]:
+                            st.success("✅ Ora è corretta!")
+                            st.write(err["spiegazione"])
+                        else:
+                            st.error("❌ Ancora sbagliata.")
+                            st.write(err["spiegazione"])
+                with col_del_err:
+                    if st.button("✅ Ho capito, rimuovi", key=f"err_rm_{idx_err}"):
+                        st.session_state.errori_salvati.pop(idx_err)
+                        st.rerun()
+
+
+# ============================================================
+# tab 3 - semplifica una frase
 # ============================================================
 
 with tab_simplify:
     st.header("Semplifica una frase")
     st.write(
-        "Incolla o condividi qui una domanda del codice della strada. "
-        "Se attivi Gemini o ChatGPT nella barra laterale, "
-        "l'app può spiegare anche frasi nuove e complesse."
+        "Incolla qui qualsiasi domanda dei quiz ministeriali. "
+        "Funziona subito in modalità locale oppure con AI se inserisci una chiave."
     )
-
-    testo_iniziale = ""
-    if "testo" in st.query_params:
-        testo_iniziale = str(st.query_params["testo"])
 
     testo_utente = st.text_area(
         "Inserisci qui la domanda originale:",
-        value=testo_iniziale,
-        height=160,
-        placeholder=(
-            "Esempio: in prossimità di un'intersezione "
-            "il conducente deve moderare la velocità?"
-        ),
+        height=140,
+        placeholder="Esempio: In prossimità di un'intersezione il conducente deve moderare la velocità?",
     )
 
     if st.button("Semplifica il testo", type="primary"):
         if not testo_utente.strip():
             st.warning("Prima inserisci una frase.")
-
-        elif provider == "Nessuno - solo modalità locale":
-            risultato_locale = semplifica_frase_locale(testo_utente)
-            st.subheader("Versione semplificata")
-            st.write(risultato_locale)
-            st.caption(
-                "Questa è una semplificazione automatica di base. "
-                "Per domande nuove o complesse seleziona Gemini o ChatGPT "
-                "nella barra laterale."
-            )
-            st.subheader("Parole da conoscere")
+        elif provider == "Nessuno - solo modalità locale" or not api_key:
+            st.subheader("Versione semplificata (locale)")
+            st.success(semplifica_frase_locale(testo_utente))
             termini = trova_termini_nel_testo(testo_utente)
             mostra_glossario(termini)
-
-        elif not api_key:
-            st.warning(
-                "Inserisci la chiave API del servizio scelto "
-                "nella barra laterale."
-            )
-
         else:
-            with st.spinner(
-                f"Sto riscrivendo il testo al livello {livello_ai}..."
-            ):
+            with st.spinner(f"Sto riscrivendo il testo al livello {livello_ai}..."):
                 risultato_ai, errore = semplifica_con_ai(
-                    testo_utente,
-                    provider,
-                    api_key,
-                    livello_ai,
+                    testo_utente, provider, api_key, livello_ai
                 )
-
             if errore:
                 st.error(errore)
             else:
                 st.subheader("Versione in italiano semplice")
                 st.success(risultato_ai["italiano_semplice"])
-
-                st.divider()
-                st.subheader("📖 parole difficili")
-                parole = risultato_ai["parole_trappola"]
-                if parole:
-                    for parola in parole:
-                        with st.expander(parola.get("parola", "Parola")):
-                            st.write(parola.get("spiegazione", ""))
-                else:
-                    st.write("Non ci sono parole difficili da spiegare.")
-
-                st.divider()
-                st.subheader("⚠️ attenzione a")
-                st.write(risultato_ai["attenzione_a"])
-
-                st.divider()
-                st.subheader("🚘 esempio pratico")
-                st.write(risultato_ai["esempio_pratico"])
-
-                st.divider()
-                st.subheader("📚 glossario collegato")
-                termini = trova_termini_nel_testo(testo_utente)
-                mostra_glossario(termini)
-
-                st.info(
-                    "Confronta sempre questa spiegazione con "
-                    "il testo originale del codice della strada."
-                )
+                for parola in risultato_ai.get("parole_trappola", []):
+                    st.write(f"• **{parola.get('parola', '')}**: {parola.get('spiegazione', '')}")
+                st.write(f"**Attenzione a:** {risultato_ai.get('attenzione_a', '')}")
+                st.write(f"**Esempio pratico:** {risultato_ai.get('esempio_pratico', '')}")
 
 
 # ============================================================
-# tab 3 - glossario
+# tab 4 - glossario
 # ============================================================
 
 with tab_glossario:
     st.header("Glossario del codice della strada")
-    st.write(
-        "Qui trovi le parole del codice della strada spiegate "
-        "con un italiano semplice."
-    )
-
-    ricerca = st.text_input(
-        "Cerca una parola:",
-        placeholder="Esempio: precedenza, corsia, dosso",
-    )
-
+    ricerca = st.text_input("Cerca una parola:", placeholder="Esempio: precedenza, corsia, dosso")
     termini_disponibili = list(GLOSSARIO_A1_A2.keys())
     if ricerca.strip():
         termini_disponibili = [
-            termine
-            for termine in termini_disponibili
-            if ricerca.lower() in termine.lower()
+            t for t in termini_disponibili if ricerca.lower() in t.lower()
         ]
+    mostra_glossario(termini_disponibili)
 
-    if termini_disponibili:
-        for termine in termini_disponibili:
-            dati = GLOSSARIO_A1_A2[termine]
-            with st.expander(f"📘 {termine}"):
-                st.markdown("**Spiegazione facile:**")
-                st.write(dati["semplice"])
-                with st.expander("Leggi la spiegazione completa"):
-                    st.write(dati["tecnico"])
-    else:
-        st.warning("Nessuna parola trovata.")
-
-
-# ============================================================
-# avviso finale
-# ============================================================
 
 st.divider()
-
 st.caption(
-    "⚠️ questa applicazione è uno strumento di supporto "
-    "allo studio. Le semplificazioni non sostituiscono "
-    "il testo ufficiale del codice della strada, "
-    "il manuale di teoria o le spiegazioni dell'insegnante."
+    "⚠️ Strumento di supporto allo studio. Non sostituisce il manuale ufficiale o le lezioni di scuola guida."
 )
