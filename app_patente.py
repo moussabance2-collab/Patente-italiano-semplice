@@ -374,8 +374,12 @@ def semplifica_frase_locale(testo):
             risultato,
             flags=re.IGNORECASE,
         )
-    # Spezza frasi molto lunghe su congiunzioni frequenti per renderle più leggibili
-    risultato = re.sub(r"\s*,\s*(ma|però|mentre|quando|qualora)\b", r". \1", risultato, flags=re.IGNORECASE)
+    risultato = re.sub(
+        r"\s*,\s*(ma|però|mentre|quando|qualora)\b",
+        r". \1",
+        risultato,
+        flags=re.IGNORECASE,
+    )
     return risultato
 
 
@@ -479,14 +483,35 @@ La struttura deve essere:
 """
 
 
+def crea_prompt_nuovo_quiz(argomento, livello, domande_esistenti):
+    esempi_precedenti = "\n".join(f"- {d}" for d in domande_esistenti[-8:])
+    return f"""
+Sei un insegnante di scuola guida italiano che prepara studenti stranieri (livello linguistico {livello}) all'esame della patente B.
+
+Crea UNA nuova domanda vero/falso in stile quiz ministeriale italiano sull'argomento: "{argomento}".
+
+Regole importanti:
+1. La domanda ("domanda") deve essere formulata nel tipico linguaggio ufficiale dei quiz ministeriali della patente B (con parole come "in prossimità", "è consentito", "conducente", "carreggiata", "salvo diversa segnalazione", ecc.), così lo studente si allena a riconoscerle.
+2. Alterna domande vere e domande false in modo realistico e didattico.
+3. Non ripetere nessuna di queste domande già usate:
+{esempi_precedenti}
+4. La spiegazione ("spiegazione") deve essere scritta in italiano molto semplice (livello {livello}), iniziando con "Sì." oppure "No." e spiegando chiaramente il perché senza inventare regole non previste dal codice della strada italiano.
+
+Rispondi esclusivamente con un oggetto json valido, senza testo prima o dopo:
+{{
+    "domanda": "Testo della domanda del quiz ministeriale",
+    "risposta": true,
+    "spiegazione": "Spiegazione semplice in livello {livello}"
+}}
+"""
+
+
 # ============================================================
 # collegamento AI
 # ============================================================
 
-def semplifica_con_ai(testo, provider, api_key, livello):
-    """Invia il testo al servizio AI scelto."""
-    prompt = crea_prompt(testo, livello)
-
+def chiama_provider_ai(prompt, provider, api_key, campi_richiesti):
+    """Funzione comune per interrogare Gemini o ChatGPT e validare il JSON."""
     try:
         if provider == "Gemini":
             from google import genai
@@ -498,7 +523,7 @@ def semplifica_con_ai(testo, provider, api_key, livello):
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    temperature=0.2,
+                    temperature=0.4,
                 ),
             )
             contenuto = risposta.text
@@ -525,7 +550,7 @@ def semplifica_con_ai(testo, provider, api_key, livello):
                     },
                 ],
                 response_format={"type": "json_object"},
-                temperature=0.2,
+                temperature=0.4,
             )
             contenuto = risposta.choices[0].message.content
 
@@ -536,12 +561,6 @@ def semplifica_con_ai(testo, provider, api_key, livello):
             return None, "Il servizio AI non ha restituito una risposta."
 
         risultato = json.loads(contenuto)
-        campi_richiesti = [
-            "italiano_semplice",
-            "parole_trappola",
-            "attenzione_a",
-            "esempio_pratico",
-        ]
         for campo in campi_richiesti:
             if campo not in risultato:
                 return None, f"La risposta AI non contiene il campo: {campo}"
@@ -560,11 +579,34 @@ def semplifica_con_ai(testo, provider, api_key, livello):
         return None, f"Errore durante la richiesta AI: {errore}"
 
 
+def semplifica_con_ai(testo, provider, api_key, livello):
+    prompt = crea_prompt(testo, livello)
+    campi = [
+        "italiano_semplice",
+        "parole_trappola",
+        "attenzione_a",
+        "esempio_pratico",
+    ]
+    return chiama_provider_ai(prompt, provider, api_key, campi)
+
+
+def genera_quiz_con_ai(argomento, provider, api_key, livello, domande_esistenti):
+    prompt = crea_prompt_nuovo_quiz(argomento, livello, domande_esistenti)
+    campi = ["domanda", "risposta", "spiegazione"]
+    risultato, errore = chiama_provider_ai(prompt, provider, api_key, campi)
+    if errore:
+        return None, errore
+    if not isinstance(risultato.get("risposta"), bool):
+        val = str(risultato.get("risposta", "")).strip().lower()
+        risultato["risposta"] = val in ("true", "vero", "1", "sì", "si")
+    return risultato, None
+
+
 # ============================================================
-# domande di esempio
+# domande di esempio iniziali
 # ============================================================
 
-DOMANDE_ESEMPIO = [
+DOMANDE_INIZIALI = [
     {
         "domanda": (
             "In prossimità di un incrocio è necessario "
@@ -719,8 +761,11 @@ with tab_quiz:
     st.header("Quiz guidato")
     st.write(
         "Leggi la domanda e scegli se è vera oppure falsa. "
-        "Puoi anche chiedere una spiegazione più semplice."
+        "Puoi anche generare nuove domande con l'AI per allenarti su altri argomenti."
     )
+
+    if "elenco_domande" not in st.session_state:
+        st.session_state.elenco_domande = [dict(d) for d in DOMANDE_INIZIALI]
 
     if "indice_quiz" not in st.session_state:
         st.session_state.indice_quiz = 0
@@ -728,11 +773,54 @@ with tab_quiz:
     if "risposte_quiz" not in st.session_state:
         st.session_state.risposte_quiz = {}
 
-    indice = st.session_state.indice_quiz
-    domanda_corrente = DOMANDE_ESEMPIO[indice]
+    # Sezione per generare nuove domande con l'AI
+    with st.expander("✨ Genera una nuova domanda con AI", expanded=False):
+        argomento_scelto = st.selectbox(
+            "Argomento della domanda:",
+            [
+                "Tutti gli argomenti della patente B",
+                "Precedenze e incroci",
+                "Segnaletica stradale e semafori",
+                "Sorpasso e distanza di sicurezza",
+                "Sosta, fermata e arresto",
+                "Limiti di velocità e comportamento",
+            ],
+        )
 
-    st.progress((indice + 1) / len(DOMANDE_ESEMPIO))
-    st.caption(f"Domanda {indice + 1} di {len(DOMANDE_ESEMPIO)}")
+        if st.button("Genera nuova domanda", type="primary"):
+            if provider == "Nessuno - solo modalità locale":
+                st.warning(
+                    "Seleziona Gemini o ChatGPT nella barra laterale per generare nuove domande."
+                )
+            elif not api_key:
+                st.warning("Inserisci la chiave API nella barra laterale.")
+            else:
+                with st.spinner("Sto preparando una nuova domanda..."):
+                    domande_testi = [
+                        d["domanda"] for d in st.session_state.elenco_domande
+                    ]
+                    nuova_domanda, errore = genera_quiz_con_ai(
+                        argomento_scelto,
+                        provider,
+                        api_key,
+                        livello_ai,
+                        domande_testi,
+                    )
+                if errore:
+                    st.error(errore)
+                else:
+                    st.session_state.elenco_domande.append(nuova_domanda)
+                    st.session_state.indice_quiz = (
+                        len(st.session_state.elenco_domande) - 1
+                    )
+                    st.rerun()
+
+    domande = st.session_state.elenco_domande
+    indice = st.session_state.indice_quiz
+    domanda_corrente = domande[indice]
+
+    st.progress((indice + 1) / len(domande))
+    st.caption(f"Domanda {indice + 1} di {len(domande)}")
     st.subheader(domanda_corrente["domanda"])
 
     risposta = st.radio(
@@ -766,7 +854,7 @@ with tab_quiz:
     with col2:
         if st.button(
             "Domanda successiva ➡️",
-            disabled=(indice == len(DOMANDE_ESEMPIO) - 1),
+            disabled=(indice == len(domande) - 1),
         ):
             st.session_state.indice_quiz += 1
             st.rerun()
@@ -776,11 +864,11 @@ with tab_quiz:
         st.session_state.risposte_quiz = {}
         st.rerun()
 
-    if len(st.session_state.risposte_quiz) == len(DOMANDE_ESEMPIO):
+    if len(st.session_state.risposte_quiz) == len(domande):
         corrette = sum(st.session_state.risposte_quiz.values())
         st.divider()
         st.subheader("Risultato finale")
-        st.metric("Risposte corrette", f"{corrette}/{len(DOMANDE_ESEMPIO)}")
+        st.metric("Risposte corrette", f"{corrette}/{len(domande)}")
 
     st.divider()
     st.subheader("Vuoi semplificare questa domanda?")
