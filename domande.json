@@ -280,3 +280,289 @@
     "spiegazione": "Sì. La segnaletica temporanea ha sfondo giallo e sostituisce temporaneamente quella permanente."
   }
 ]
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "La corsia di accelerazione serve per agevolare l'ingresso dei veicoli nella carreggiata principale.",
+    "risposta": true,
+    "semplice": "La corsia di accelerazione serve per entrare meglio e in sicurezza nella strada principale?",
+    "spiegazione": "Sì. Permette di adattare la velocità a quella dei veicoli che già circolano sulla carreggiata."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "La corsia di decelerazione serve per far uscire i veicoli dalla carreggiata senza rallentare bruscamente chi prosegue.",
+    "risposta": true,
+    "semplice": "La corsia di decelerazione serve per uscire dalla strada rallentando senza bloccare chi va dritto?",
+    "spiegazione": "Sì. Consente di uscire e rallentare fuori dal flusso principale della marcia."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "Il marciapiede è riservato al transito dei pedoni ed è normalmente vietato alle autovetture.",
+    "risposta": true,
+    "semplice": "Il marciapiede è per chi cammina a piedi e di solito non è per le auto?",
+    "spiegazione": "Sì. Il marciapiede è destinato ai pedoni e non può essere usato come strada per le auto."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "Un rimorchio è un veicolo dotato di motore proprio.",
+    "risposta": false,
+    "semplice": "Un rimorchio ha un motore suo per muoversi da solo?",
+    "spiegazione": "No. Il rimorchio non ha motore proprio e deve essere trainato da un veicolo a motore."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "I motocicli sono veicoli a motore a due ruote destinati al trasporto di persone, eventualmente con sidecar.",
+    "risposta": true,
+    "semplice": "Le moto (motocicli) sono mezzi a motore a due ruote, a volte anche con il sidecar?",
+    "spiegazione": "Sì. Il motociclo è un veicolo a motore a due ruote (con eventuale carrozzetta laterale/sidecar)."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "Il centro abitato è un insieme di edifici delimitato lungo le vie di accesso dagli appositi segnali di inizio e fine.",
+    "risposta": true,
+    "semplice": "Il centro abitato è la zona con le case e i cartelli che indicano dove inizia e dove finisce?",
+    "spiegazione": "Sì. Il centro abitato è delimitato dagli appositi segnali di inizio e fine centro abitato."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "La corsia riservata è destinata alla circolazione soltanto di alcune categorie di veicoli, come autobus o taxi.",
+    "risposta": true,
+    "semplice": "La corsia riservata può essere usata solo da certi mezzi, come bus o taxi?",
+    "spiegazione": "Sì. La corsia riservata è dedicata solo alle categorie di veicoli autorizzate."
+  },
+  {
+    "argomento": "Strada e veicoli",
+    "domanda": "La banchina fa parte della carreggiata.",
+    "risposta": false,
+    "semplice": "La banchina è dentro la carreggiata?",
+    "spiegazione": "No. La banchina si trova al di fuori della carreggiata, lungo il margine della strada."
+  },
+
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "In un incrocio con segnale di STOP bisogna fermarsi completamente anche se non sembra arrivare nessun veicolo.",
+    "risposta": true,
+    "semplice": "Al cartello STOP devi fermare del tutto il veicolo anche se non vedi nessuno?",
+    "spiegazione": "Sì. Lo STOP impone sempre l'arresto del veicolo in corrispondenza della striscia di arresto e di dare la precedenza."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "Il segnale di DARE PRECEDENZA obbliga sempre ad arrestare completamente il veicolo anche quando la strada è libera.",
+    "risposta": false,
+    "semplice": "Con il cartello 'dare precedenza' devi fermarti a zero anche se non arriva nessuno?",
+    "spiegazione": "No. Se la strada è libera e puoi passare in sicurezza senza far rallentare nessuno, non serve fermarti del tutto."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "Il conducente che svolta a sinistra deve dare la precedenza ai veicoli che provengono di fronte nel senso opposto.",
+    "risposta": true,
+    "semplice": "Se giri a sinistra, devi far passare prima chi arriva dritto di fronte a te?",
+    "spiegazione": "Sì. Chi svolta a sinistra deve dare la precedenza a chi prosegue dritto o svolta a destra dal senso opposto."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "Negli incroci regolati da semaforo verde il conducente può attraversare anche se l'incrocio è bloccato e resterebbe fermo in mezzo.",
+    "risposta": false,
+    "semplice": "Con il semaforo verde puoi entrare nell'incrocio anche se c'è coda e rimani bloccato in mezzo?",
+    "spiegazione": "No. Non devi impegnare un'intersezione se non hai spazio per uscirne e rischieresti di bloccare il traffico."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "I pedoni che attraversano sulle strisce pedonali hanno sempre la precedenza sui veicoli.",
+    "risposta": true,
+    "semplice": "Chi cammina sulle strisce pedonali ha la precedenza sulle auto?",
+    "spiegazione": "Sì. Il conducente deve rallentare e fermarsi per lasciar attraversare in sicurezza i pedoni sulle strisce."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "In un incrocio senza segnaletica la precedenza vale anche verso i ciclomotori e le biciclette che provengono da destra.",
+    "risposta": true,
+    "semplice": "Negli incroci senza cartelli devi dare la precedenza a destra anche a motorini e bici?",
+    "spiegazione": "Sì. La regola della precedenza a destra vale per tutti i veicoli, inclusi ciclomotori e velocipedi."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "Quando un veicolo di soccorso ha solo il lampeggiante blu acceso, senza sirena, ha comunque la precedenza assoluta in ogni situazione.",
+    "risposta": false,
+    "semplice": "Se un mezzo di soccorso ha solo la luce blu ma NON la sirena, ha sempre la precedenza assoluta?",
+    "spiegazione": "No. La precedenza assoluta scatta quando sono in funzione congiuntamente sia la segnalazione luminosa blu sia quella acustica (sirena)."
+  },
+  {
+    "argomento": "Precedenze e incroci",
+    "domanda": "Chi proviene da una strada sterrata o non asfaltata deve dare la precedenza a chi circola su strada pavimentata, salvo diversa segnalazione.",
+    "risposta": true,
+    "semplice": "Se esci da una strada sterrata (terra o ghiaia) verso una strada asfaltata, devi dare la precedenza?",
+    "spiegazione": "Sì. Chi sbocca su una strada pavimentata da una non pavimentata deve dare la precedenza, salvo diversa segnalazione."
+  },
+
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "Durante la sosta il conducente deve spegnere il motore e azionare il freno di stazionamento.",
+    "risposta": true,
+    "semplice": "Quando lasci il veicolo in sosta, devi spegnere il motore e tirare il freno a mano?",
+    "spiegazione": "Sì. Durante la sosta bisogna spegnere il motore, chiudere i vetri e azionare il freno di stazionamento."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "È consentito sostare sul marciapiede, salvo diversa segnalazione.",
+    "risposta": false,
+    "semplice": "Puoi parcheggiare sul marciapiede se non c'è un cartello che lo dice?",
+    "spiegazione": "No. La sosta sul marciapiede è vietata, salvo diversa segnalazione."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "La sosta è vietata in corrispondenza dei dossi e delle curve fuori dei centri abitati, e su entrambi i lati anche nei centri abitati.",
+    "risposta": true,
+    "semplice": "È vietato parcheggiare vicino a dossi e curve?",
+    "spiegazione": "Sì. Fermarsi o sostare in prossimità di dossi e curve riduce la visibilità ed è vietato."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "Fermarsi per far salire rapidamente un passeggero sul lato destro, senza intralciare la circolazione, è un esempio di fermata.",
+    "risposta": true,
+    "semplice": "Fermarsi un attimo per far salire un passeggero, restando pronti a partire, è una fermata?",
+    "spiegazione": "Sì. È una sospensione temporanea della marcia con conducente presente e pronto a ripartire."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "È vietato sostare negli spazi riservati ai veicoli per persone invalide.",
+    "risposta": true,
+    "semplice": "Non puoi parcheggiare negli stalli riservati alle persone con disabilità?",
+    "spiegazione": "Sì. Quegli spazi sono riservati ai veicoli muniti di apposito contrassegno."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "Il divieto di sosta comporta sempre anche il divieto di fermata.",
+    "risposta": false,
+    "semplice": "Se c'è il divieto di sosta, è vietata anche la breve fermata?",
+    "spiegazione": "No. Il solo divieto di sosta vieta di lasciare il veicolo fermo a lungo, ma non vieta la fermata breve se non c'è intralcio."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "Sulle strade urbane a senso unico la sosta è consentita di norma sul lato destro e sul lato sinistro, purché resti spazio sufficiente al passaggio di almeno una fila di veicoli.",
+    "risposta": true,
+    "semplice": "In una strada a senso unico in città puoi parcheggiare a destra e a sinistra se resta spazio per far passare i veicoli?",
+    "spiegazione": "Sì. Nei sensi unici urbani può essere consentita la sosta su entrambi i lati, lasciando lo spazio minimo previsto per il transito."
+  },
+  {
+    "argomento": "Sosta, fermata e arresto",
+    "domanda": "L'arresto per colonna di veicoli ferma al semaforo è considerato sosta.",
+    "risposta": false,
+    "semplice": "Fermarti in coda per il semaforo rosso è una sosta?",
+    "spiegazione": "No. È un arresto dovuto alle esigenze della circolazione, non una sosta."
+  },
+
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "Prima di iniziare un sorpasso bisogna controllare negli specchietti che nessuno dietro abbia già iniziato la stessa manovra.",
+    "risposta": true,
+    "semplice": "Prima di sorpassare, devi guardare negli specchietti per vedere se qualcuno dietro sta già sorpassando?",
+    "spiegazione": "Sì. Bisogna verificare che non sopraggiungano veicoli dietro già impegnati nel sorpasso e che ci sia visibilità e spazio."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "È consentito sorpassare in prossimità o in corrispondenza dei passaggi a livello senza barriere, salvo che la circolazione sia regolata da semaforo.",
+    "risposta": true,
+    "semplice": "Puoi sorpassare vicino a un passaggio a livello senza barriere se c'è un semaforo che regola il traffico?",
+    "spiegazione": "Sì. Il divieto di sorpasso ai passaggi a livello senza barriere non si applica se la circolazione stradale è regolata da semaforo."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "Il conducente deve regolare la velocità in modo da poter sempre arrestare il veicolo davanti a un ostacolo prevedibile.",
+    "risposta": true,
+    "semplice": "Devi andare a una velocità che ti permetta di fermarti in tempo se vedi un ostacolo?",
+    "spiegazione": "Sì. La velocità deve sempre consentire il controllo del veicolo e l'arresto in condizioni di sicurezza."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "Durante il sorpasso bisogna mantenere un'adeguata distanza laterale dal veicolo che si supera.",
+    "risposta": true,
+    "semplice": "Quando superi un'altra auto o una bici, devi lasciare spazio laterale?",
+    "spiegazione": "Sì. Occorre mantenere una distanza laterale di sicurezza, ancora maggiore verso pedoni, ciclisti e veicoli a due ruote."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "È consentito superare il limite massimo di velocità per completare più in fretta un sorpasso.",
+    "risposta": false,
+    "semplice": "Puoi andare oltre il limite di velocità per finire prima un sorpasso?",
+    "spiegazione": "No. Il limite massimo di velocità non può mai essere superato, nemmeno durante il sorpasso."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "Nelle ore notturne o in condizioni di scarsa visibilità è opportuno aumentare la distanza di sicurezza dal veicolo che precede.",
+    "risposta": true,
+    "semplice": "Di notte o con nebbia/pioggia devi lasciare più spazio dall'auto davanti?",
+    "spiegazione": "Sì. Con scarsa visibilità o asfalto bagnato lo spazio di arresto aumenta, quindi serve maggiore distanza di sicurezza."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "Sulle strade extraurbane principali il limite massimo di velocità per le autovetture è di 110 km/h, salvo diversa segnalazione.",
+    "risposta": true,
+    "semplice": "Sulle strade extraurbane principali il limite massimo per le auto è 110 km/h, se non ci sono altri cartelli?",
+    "spiegazione": "Sì. Il limite generale sulle strade extraurbane principali è 110 km/h (90 km/h sulle extraurbane secondarie)."
+  },
+  {
+    "argomento": "Sorpasso e velocità",
+    "domanda": "È vietato sorpassare a sinistra un veicolo che stia per svoltare a destra e abbia già segnalato la manovra.",
+    "risposta": false,
+    "semplice": "Se l'auto davanti mette la freccia a destra per girare a destra, è vietato superarla a sinistra?",
+    "spiegazione": "No. Se il veicolo davanti svolta a destra, il sorpasso a sinistra è consentito (salvo divieti specifici o altre condizioni)."
+  },
+
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "I segnali di obbligo hanno di norma forma circolare e fondo azzurro.",
+    "risposta": true,
+    "semplice": "I cartelli di obbligo sono di solito rotondi e blu?",
+    "spiegazione": "Sì. I segnali di obbligo generici sono circolari con fondo azzurro e simboli o frecce bianchi."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "I segnali di divieto hanno di norma forma circolare con bordo rosso.",
+    "risposta": true,
+    "semplice": "I cartelli di divieto sono di solito rotondi con il bordo rosso?",
+    "spiegazione": "Sì. I segnali di divieto sono circolari con bordo rosso (tranne alcune eccezioni particolari)."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "La luce verde del semaforo autorizza ad attraversare l'incrocio anche se ciò comporta intralcio o pericolo.",
+    "risposta": false,
+    "semplice": "Con il verde puoi passare anche se crei pericolo o blocchi l'incrocio?",
+    "spiegazione": "No. Il verde consente di procedere, ma bisogna sempre farlo con prudenza e senza creare pericolo o intralcio."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "Un pannello integrativo posto sotto un segnale stradale serve a precisarne il significato, la validità o il campo di applicazione.",
+    "risposta": true,
+    "semplice": "Il cartello piccolo (pannello integrativo) sotto un segnale spiega meglio quando o per chi vale la regola?",
+    "spiegazione": "Sì. I pannelli integrativi chiariscono o limitano il valore del segnale principale a cui sono abbinati."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "La linea longitudinale tratteggiata può essere oltrepassata, purché si rispettino le regole di sicurezza e di precedenza.",
+    "risposta": true,
+    "semplice": "Puoi superare la striscia tratteggiata (a trattini) quando è sicuro farlo?",
+    "spiegazione": "Sì. A differenza della striscia continua, la linea tratteggiata può essere superata in sicurezza."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "Il segnale di senso unico frontale indica che è vietato entrare nella strada da quel lato.",
+    "risposta": false,
+    "semplice": "Il cartello di senso unico frontale vuol dire che non puoi entrare?",
+    "spiegazione": "No. Il senso unico frontale indica che in quella strada si va in una sola direzione consentita; il divieto di accesso ha un segnale apposito (disco rosso con barra bianca)."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "Durante la circolazione è vietato fare uso del telefono cellulare senza vivavoce o auricolare idoneo.",
+    "risposta": true,
+    "semplice": "Mentre guidi non puoi usare il cellulare tenendolo in mano?",
+    "spiegazione": "Sì. È vietato guidare usando il telefono senza vivavoce o dispositivi idonei che lascino libere le mani."
+  },
+  {
+    "argomento": "Segnaletica e regole generali",
+    "domanda": "I segnali di indicazione hanno di norma forma quadrata o rettangolare.",
+    "risposta": true,
+    "semplice": "I cartelli di indicazione (come direzioni, località, servizi) sono di solito quadrati o rettangolari?",
+    "spiegazione": "Sì. I segnali di indicazione sono di norma quadrati o rettangolari."
+  }
+]
+
