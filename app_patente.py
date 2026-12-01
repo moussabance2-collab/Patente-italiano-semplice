@@ -4,32 +4,36 @@ import streamlit as st
 
 
 # ============================================================
-# CONFIGURAZIONE
+# configurazione
 # ============================================================
 
 st.set_page_config(
     page_title="Patente B - Italiano Facile",
     page_icon="🚗",
-    layout="centered"
+    layout="centered",
 )
 
-st.title("🚗 Patente B – Italiano Facile")
+st.title("🚗 Patente B – italiano facile")
 st.caption(
-    "Impara il Codice della Strada con parole semplici "
+    "Impara il codice della strada con parole semplici "
     "e spiegazioni adatte ai livelli A1 e A2."
 )
 
 
 # ============================================================
-# GLOSSARIO A1 / A2
+# glossario A1 / A2 esteso
 # ============================================================
 
 GLOSSARIO_A1_A2 = {
-    "In prossimità": {
+    "in prossimità": {
         "semplice": "Vuol dire vicino a un posto.",
-        "tecnico": "Indica una zona vicina a un determinato luogo."
+        "tecnico": "Indica una zona vicina a un determinato luogo.",
     },
-    "Sorpasso": {
+    "in corrispondenza": {
+        "semplice": "Vuol dire proprio all'altezza di quel punto o segnale.",
+        "tecnico": "Indica la posizione esatta all'altezza di un elemento stradale o di una segnalazione.",
+    },
+    "sorpasso": {
         "semplice": (
             "È una manovra in cui superi un altro veicolo, "
             "un animale o un pedone che si trova davanti a te "
@@ -39,10 +43,10 @@ GLOSSARIO_A1_A2 = {
             "Manovra con cui un conducente supera veicoli, "
             "animali o pedoni che procedono nella stessa direzione, "
             "spostandosi lateralmente e rispettando le condizioni "
-            "previste dal Codice della Strada."
-        )
+            "previste dal codice della strada."
+        ),
     },
-    "Fermata": {
+    "fermata": {
         "semplice": (
             "Fermi il veicolo per poco tempo. Per esempio, "
             "per far salire o scendere una persona. "
@@ -54,9 +58,9 @@ GLOSSARIO_A1_A2 = {
             "o per far salire o scendere persone o per altre esigenze "
             "previste dalla legge, con il conducente presente e pronto "
             "a ripartire."
-        )
+        ),
     },
-    "Sosta": {
+    "sosta": {
         "semplice": (
             "Lasci il veicolo fermo per un periodo di tempo. "
             "Puoi anche allontanarti dal veicolo."
@@ -64,9 +68,9 @@ GLOSSARIO_A1_A2 = {
         "tecnico": (
             "Sospensione della marcia del veicolo protratta nel tempo, "
             "con possibilità per il conducente di allontanarsi."
-        )
+        ),
     },
-    "Arresto": {
+    "arresto": {
         "semplice": (
             "Il veicolo si ferma perché lo richiedono il traffico "
             "o una situazione della strada. Per esempio, quando "
@@ -75,27 +79,57 @@ GLOSSARIO_A1_A2 = {
         "tecnico": (
             "Interruzione della marcia del veicolo dovuta a esigenze "
             "della circolazione."
-        )
+        ),
     },
-    "Carreggiata": {
+    "carreggiata": {
         "semplice": (
             "È la parte della strada dove passano normalmente "
             "auto, moto e altri veicoli."
         ),
         "tecnico": (
             "Parte della strada destinata allo scorrimento dei veicoli."
-        )
+        ),
     },
-    "Intersezione": {
+    "corsia": {
+        "semplice": (
+            "È una striscia o parte della carreggiata larga abbastanza "
+            "per far passare una sola fila di veicoli."
+        ),
+        "tecnico": (
+            "Parte longitudinale della strada normalmente atta a permettere "
+            "il transito di una sola fila di veicoli."
+        ),
+    },
+    "banchina": {
+        "semplice": (
+            "È la parte della strada vicina al bordo della carreggiata, "
+            "fuori da dove passano di solito le auto."
+        ),
+        "tecnico": (
+            "Parte della strada compresa tra il margine della carreggiata "
+            "e il fosso, il ciglio, la cunetta o altro limite."
+        ),
+    },
+    "marciapiede": {
+        "semplice": (
+            "È il pezzo di strada rialzato dove camminano i pedoni. "
+            "Di solito le auto non ci possono andare."
+        ),
+        "tecnico": (
+            "Parte della strada, rialzata o altrimenti delimitata "
+            "e protetta, destinata ai pedoni."
+        ),
+    },
+    "intersezione": {
         "semplice": (
             "È un punto dove due o più strade si incontrano. "
             "In parole semplici: un incrocio."
         ),
         "tecnico": (
             "Area comune a più strade che si incontrano o si incrociano."
-        )
+        ),
     },
-    "Dare la precedenza": {
+    "dare la precedenza": {
         "semplice": (
             "Devi lasciare passare prima gli altri veicoli "
             "quando hanno la precedenza."
@@ -103,9 +137,19 @@ GLOSSARIO_A1_A2 = {
         "tecnico": (
             "Obbligo di consentire il passaggio agli utenti "
             "che hanno diritto di precedenza."
-        )
+        ),
     },
-    "Salvo diversa segnalazione": {
+    "prevalenza": {
+        "semplice": (
+            "Vuol dire che una regola o un ordine conta di più "
+            "e viene prima di un altro."
+        ),
+        "tecnico": (
+            "Criterio per cui una indicazione o regola prevale su un'altra "
+            "in caso di contrasto o sovrapposizione."
+        ),
+    },
+    "salvo diversa segnalazione": {
         "semplice": (
             "La regola vale, ma può esserci un'indicazione diversa "
             "data dalla segnaletica o da un agente del traffico."
@@ -115,131 +159,260 @@ GLOSSARIO_A1_A2 = {
             "diverse, nel rispetto delle regole di prevalenza tra "
             "ordini degli agenti, segnalazioni semaforiche e altri "
             "segnali stradali."
-        )
+        ),
     },
-    "Conducente": {
+    "conducente": {
         "semplice": "È la persona che guida il veicolo.",
-        "tecnico": "È il soggetto che conduce il veicolo."
+        "tecnico": "È il soggetto che conduce il veicolo.",
     },
-    "Moderare la velocità": {
+    "moderare la velocità": {
         "semplice": "Vuol dire rallentare.",
-        "tecnico": "Ridurre la velocità del veicolo."
+        "tecnico": "Ridurre la velocità del veicolo.",
     },
-    "Eccetto": {
+    "eccetto": {
         "semplice": "Vuol dire tranne.",
-        "tecnico": "Indica un'esclusione dalla regola generale."
+        "tecnico": "Indica un'esclusione dalla regola generale.",
     },
-    "Esclusivamente": {
+    "esclusivamente": {
         "semplice": "Vuol dire soltanto o solo.",
-        "tecnico": "Indica che una cosa è ammessa solo in quel caso."
+        "tecnico": "Indica che una cosa è ammessa solo in quel caso.",
     },
-    "Veicolo a motore": {
+    "veicolo": {
+        "semplice": (
+            "È qualunque mezzo che si muove sulla strada, "
+            "con o senza motore, guidato da persone o trainato."
+        ),
+        "tecnico": (
+            "Macchina di qualsiasi specie destinata a circolare "
+            "su strada, guidata dall'uomo."
+        ),
+    },
+    "veicolo a motore": {
         "semplice": "È un mezzo che ha un motore, come un'auto o una moto.",
-        "tecnico": "Veicolo dotato di motore per la propria propulsione."
-    }
+        "tecnico": "Veicolo dotato di motore per la propria propulsione.",
+    },
+    "ciclomotore": {
+        "semplice": (
+            "È un mezzo a due o tre ruote con un motore piccolo "
+            "(fino a 50 cc o potenza limitata) e velocità limitata."
+        ),
+        "tecnico": (
+            "Veicolo a due o tre ruote con motore di cilindrata non superiore "
+            "a 50 cm³ (se termico) e velocità massima fino a 45 km/h."
+        ),
+    },
+    "autoveicolo": {
+        "semplice": (
+            "È un veicolo a motore con almeno quattro ruote, "
+            "come un'auto, un autobus o un camion."
+        ),
+        "tecnico": (
+            "Veicolo a motore con almeno quattro ruote, esclusi i motoveicoli."
+        ),
+    },
+    "rimorchio": {
+        "semplice": (
+            "È un veicolo senza motore fatto per essere agganciato "
+            "e trainato da un veicolo a motore."
+        ),
+        "tecnico": (
+            "Veicolo destinato ad essere trainato da autoveicoli, "
+            "filoveicoli o macchine agricole/operatrici."
+        ),
+    },
+    "passaggio a livello": {
+        "semplice": (
+            "È il punto in cui la strada incrocia i binari del treno."
+        ),
+        "tecnico": (
+            "Attraversamento a raso tra una o più strade e una linea ferroviaria."
+        ),
+    },
+    "dosso": {
+        "semplice": (
+            "È una gobba o salita-discesa sulla strada; se è ripido "
+            "può impedire di vedere chi arriva dall'altra parte."
+        ),
+        "tecnico": (
+            "Tratto di strada con variazione di pendenza che può limitare "
+            "la visibilità."
+        ),
+    },
+    "senso unico": {
+        "semplice": (
+            "Vuol dire che i veicoli possono andare in una sola direzione."
+        ),
+        "tecnico": (
+            "Circolazione consentita in un solo senso di marcia."
+        ),
+    },
+    "doppio senso": {
+        "semplice": (
+            "Vuol dire che i veicoli possono andare in entrambe le direzioni "
+            "(andata e ritorno)."
+        ),
+        "tecnico": (
+            "Circolazione consentita nei due sensi di marcia."
+        ),
+    },
+    "contromano": {
+        "semplice": (
+            "Vuol dire andare nella direzione vietata o opposta "
+            "a quella consentita sulla strada."
+        ),
+        "tecnico": (
+            "Marcia in senso contrario a quello consentito o stabilito."
+        ),
+    },
+    "immissione": {
+        "semplice": (
+            "È quando entri in una strada o in un flusso di traffico "
+            "da un'altra strada o da un'area laterale."
+        ),
+        "tecnico": (
+            "Manovra con cui un veicolo entra in una corrente di traffico "
+            "o su altra strada."
+        ),
+    },
+    "svolta": {
+        "semplice": (
+            "È quando cambi direzione per andare a destra o a sinistra."
+        ),
+        "tecnico": (
+            "Manovra di cambiamento di direzione verso destra o verso sinistra."
+        ),
+    },
+    "obbligo": {
+        "semplice": (
+            "È una cosa che devi fare per forza secondo la regola "
+            "o il segnale."
+        ),
+        "tecnico": (
+            "Prescrizione che impone un determinato comportamento "
+            "o una specifica manovra."
+        ),
+    },
+    "divieto": {
+        "semplice": (
+            "È una cosa che non puoi fare: è vietata."
+        ),
+        "tecnico": (
+            "Prescrizione che vieta un determinato comportamento, "
+            "una manovra o il transito."
+        ),
+    },
 }
 
 
 # ============================================================
-# SOSTITUZIONI LOCALI
+# sostituzioni locali
 # ============================================================
 
 SOSTITUZIONI_SEMPLICI = [
     (
         r"\bsalvo diversa segnalazione\b",
         "a meno che la segnaletica o un agente del traffico "
-        "non indichi diversamente"
+        "non indichi diversamente",
     ),
     (
         r"\bsalvo diversa indicazione\b",
-        "a meno che un'indicazione non dica il contrario"
+        "a meno che un'indicazione non dica il contrario",
     ),
     (r"\bnon è consentito\b", "non è permesso"),
     (r"\bnon sono consentiti\b", "non sono permessi"),
+    (r"\bnon è vietato\b", "è permesso"),
+    (r"\bnon sono vietati\b", "sono permessi"),
     (r"\bè consentito\b", "è permesso"),
     (r"\bsono consentiti\b", "sono permessi"),
+    (r"\bè fatto obbligo\b", "è obbligatorio"),
+    (r"\bè fatto divieto\b", "è vietato"),
     (r"\besclusivamente\b", "solo"),
     (r"\beccetto\b", "tranne"),
     (r"\bin prossimità di\b", "vicino a"),
     (r"\bin prossimità\b", "vicino"),
     (r"\bin corrispondenza di\b", "all'altezza di"),
+    (r"\bin corrispondenza\b", "all'altezza"),
     (r"\bprotratta nel tempo\b", "che dura per un certo tempo"),
     (r"\bsospensione della marcia\b", "fermata del veicolo"),
     (
         r"\binterruzione della marcia\b",
-        "fermata del veicolo dovuta alle esigenze del traffico"
+        "fermata del veicolo dovuta alle esigenze del traffico",
     ),
     (r"\bmoderare la velocità\b", "rallentare"),
     (r"\bprocede\b", "va avanti"),
+    (r"\bprocedono\b", "vanno avanti"),
     (r"\btransita\b", "passa"),
+    (r"\btransitano\b", "passano"),
     (r"\bintersezione\b", "incrocio"),
+    (r"\bintersezioni\b", "incroci"),
     (
         r"\bcarreggiata\b",
-        "parte della strada dove passano i veicoli"
+        "parte della strada dove passano i veicoli",
     ),
     (r"\bil conducente\b", "la persona che guida"),
     (r"\bla conducente\b", "la persona che guida"),
+    (r"\bi conducenti\b", "le persone che guidano"),
     (r"\bconducente\b", "persona che guida"),
     (
         r"\bveicolo a motore\b",
-        "mezzo con un motore, come un'auto o una moto"
+        "mezzo con un motore, come un'auto o una moto",
     ),
     (r"\bdare la precedenza\b", "lasciare passare prima gli altri"),
+    (r"\bdiritto di precedenza\b", "diritto di passare per primi"),
+    (r"\bsenso unico di marcia\b", "una sola direzione"),
+    (r"\bdoppio senso di circolazione\b", "andata e ritorno"),
 ]
 
 
 def semplifica_frase_locale(testo):
     """Semplificazione di base senza usare servizi esterni."""
-
-    risultato = testo
-
+    risultato = testo.strip()
     for pattern, sostituzione in SOSTITUZIONI_SEMPLICI:
         risultato = re.sub(
             pattern,
             sostituzione,
             risultato,
-            flags=re.IGNORECASE
+            flags=re.IGNORECASE,
         )
-
+    # Spezza frasi molto lunghe su congiunzioni frequenti per renderle più leggibili
+    risultato = re.sub(r"\s*,\s*(ma|però|mentre|quando|qualora)\b", r". \1", risultato, flags=re.IGNORECASE)
     return risultato
 
 
 # ============================================================
-# RICERCA DEI TERMINI TECNICI
+# ricerca dei termini tecnici
 # ============================================================
 
 def trova_termini_nel_testo(testo):
     trovati = []
-
     for termine in GLOSSARIO_A1_A2:
         if re.search(
             r"\b" + re.escape(termine) + r"\b",
             testo,
-            flags=re.IGNORECASE
+            flags=re.IGNORECASE,
         ):
             trovati.append(termine)
-
     return trovati
 
 
 # ============================================================
-# PROMPT PER GEMINI E CHATGPT
+# prompt per gemini e chatgpt
 # ============================================================
 
 def crea_prompt(testo, livello):
     return f"""
-Sei un insegnante esperto del Codice della Strada italiano.
+Sei un insegnante esperto del codice della strada italiano.
 
 Devi aiutare una persona che studia per la patente B e che
 conosce poco la lingua italiana.
 
-LIVELLO DI COMPRENSIONE: {livello}
+Livello di comprensione: {livello}
 
-OBIETTIVO:
+Obiettivo:
 Riscrivi il testo usando un italiano molto semplice,
-adatto al livello {livello} del Quadro Comune Europeo.
+adatto al livello {livello} del quadro comune europeo.
 
-REGOLE IMPORTANTI:
+Regole importanti:
 
 1. Usa parole comuni e facili.
 2. Scrivi frasi brevi.
@@ -251,13 +424,13 @@ REGOLE IMPORTANTI:
 8. Non inventare regole o articoli di legge.
 9. Non eliminare condizioni o eccezioni.
 10. Fai molta attenzione alle parole:
-    NON, MAI, SEMPRE, SOLO, ECCETTO, SALVO.
+    non, mai, sempre, solo, eccetto, salvo.
 11. Se una domanda contiene una negazione, mantienila.
 12. Se una frase può avere più significati, segnalalo.
 13. Non trasformare una regola in un consiglio personale.
 
-ATTENZIONE PARTICOLARE:
-Nel Codice della Strada, le indicazioni possono arrivare
+Attenzione particolare:
+Nel codice della strada, le indicazioni possono arrivare
 da diverse fonti.
 
 Non dire che le indicazioni contrarie arrivano soltanto
@@ -268,79 +441,72 @@ Possono essere rilevanti:
 - i segnali luminosi, come i semafori;
 - gli altri segnali stradali.
 
-Devi rispettare le regole di prevalenza previste dal Codice
-della Strada. Non dire che tutte queste indicazioni hanno
+Devi rispettare le regole di prevalenza previste dal codice
+della strada. Non dire che tutte queste indicazioni hanno
 la stessa importanza.
 
 Se trovi l'espressione "salvo diversa segnalazione",
 spiegala senza limitarla ai soli cartelli.
 
-LIVELLO A1:
+Livello A1:
 Usa parole molto comuni, frasi molto brevi e spiegazioni
 concrete. Evita espressioni astratte.
 
-LIVELLO A2:
+Livello A2:
 Usa parole semplici e frasi brevi. Puoi spiegare concetti
 un po' più complessi, ma senza usare un linguaggio giuridico
 difficile.
 
-TESTO ORIGINALE:
+Testo originale:
 {testo}
 
-Rispondi ESCLUSIVAMENTE con un oggetto JSON valido.
-Non aggiungere testo prima o dopo il JSON.
+Rispondi esclusivamente con un oggetto json valido.
+Non aggiungere testo prima o dopo il json.
 
 La struttura deve essere:
 
 {{
-    "italiano_semplice": "Testo riscritto in italiano semplice",
+    "italiano_semplice": "testo riscritto in italiano semplice",
     "parole_trappola": [
         {{
             "parola": "parola difficile",
             "spiegazione": "significato facile"
         }}
     ],
-    "attenzione_a": "Spiega eventuali negazioni, eccezioni o trabocchetti. Se non ci sono, scrivi Nessun trabocchetto particolare.",
-    "esempio_pratico": "Un esempio concreto e facile da capire."
+    "attenzione_a": "spiega eventuali negazioni, eccezioni o trabocchetti. Se non ci sono, scrivi nessun trabocchetto particolare.",
+    "esempio_pratico": "un esempio concreto e facile da capire."
 }}
 """
 
 
 # ============================================================
-# COLLEGAMENTO AI
+# collegamento AI
 # ============================================================
 
 def semplifica_con_ai(testo, provider, api_key, livello):
     """Invia il testo al servizio AI scelto."""
-
     prompt = crea_prompt(testo, livello)
 
     try:
-
         if provider == "Gemini":
-
             from google import genai
             from google.genai import types
 
             client = genai.Client(api_key=api_key)
-
             risposta = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    temperature=0.2
-                )
+                    temperature=0.2,
+                ),
             )
-
             contenuto = risposta.text
 
         elif provider == "ChatGPT":
-
             from openai import OpenAI
 
             client = OpenAI(api_key=api_key)
-
             risposta = client.chat.completions.create(
                 model="gpt-4.1-mini",
                 messages=[
@@ -348,20 +514,19 @@ def semplifica_con_ai(testo, provider, api_key, livello):
                         "role": "system",
                         "content": (
                             "Sei un insegnante di italiano semplice "
-                            "e del Codice della Strada italiano. "
+                            "e del codice della strada italiano. "
                             "Rispetta rigorosamente il significato "
                             "delle norme."
-                        )
+                        ),
                     },
                     {
                         "role": "user",
-                        "content": prompt
-                    }
+                        "content": prompt,
+                    },
                 ],
                 response_format={"type": "json_object"},
-                temperature=0.2
+                temperature=0.2,
             )
-
             contenuto = risposta.choices[0].message.content
 
         else:
@@ -371,14 +536,12 @@ def semplifica_con_ai(testo, provider, api_key, livello):
             return None, "Il servizio AI non ha restituito una risposta."
 
         risultato = json.loads(contenuto)
-
         campi_richiesti = [
             "italiano_semplice",
             "parole_trappola",
             "attenzione_a",
-            "esempio_pratico"
+            "esempio_pratico",
         ]
-
         for campo in campi_richiesti:
             if campo not in risultato:
                 return None, f"La risposta AI non contiene il campo: {campo}"
@@ -391,16 +554,14 @@ def semplifica_con_ai(testo, provider, api_key, livello):
             "Installa i pacchetti indicati nel file requirements.txt. "
             f"Dettaglio: {errore}"
         )
-
     except json.JSONDecodeError:
-        return None, "La risposta del servizio AI non è in formato JSON valido."
-
+        return None, "La risposta del servizio AI non è in formato json valido."
     except Exception as errore:
         return None, f"Errore durante la richiesta AI: {errore}"
 
 
 # ============================================================
-# DOMANDE DI ESEMPIO
+# domande di esempio
 # ============================================================
 
 DOMANDE_ESEMPIO = [
@@ -413,7 +574,7 @@ DOMANDE_ESEMPIO = [
         "spiegazione": (
             "Sì. Vicino a un incrocio devi rallentare "
             "e fare attenzione agli altri veicoli."
-        )
+        ),
     },
     {
         "domanda": (
@@ -424,7 +585,7 @@ DOMANDE_ESEMPIO = [
         "spiegazione": (
             "No. Durante la fermata il conducente deve restare "
             "presente e pronto a ripartire."
-        )
+        ),
     },
     {
         "domanda": (
@@ -435,7 +596,7 @@ DOMANDE_ESEMPIO = [
         "spiegazione": (
             "Sì. La sosta può durare nel tempo e il conducente "
             "può allontanarsi dal veicolo."
-        )
+        ),
     },
     {
         "domanda": (
@@ -445,7 +606,7 @@ DOMANDE_ESEMPIO = [
         "spiegazione": (
             "Sì. Con il semaforo rosso devi fermarti "
             "prima della linea di arresto, se presente."
-        )
+        ),
     },
     {
         "domanda": (
@@ -454,9 +615,9 @@ DOMANDE_ESEMPIO = [
         ),
         "risposta": False,
         "spiegazione": (
-            "No. 'Eccetto' significa 'tranne'. "
+            "No. 'eccetto' significa 'tranne'. "
             "Indica che ci sono una o più eccezioni."
-        )
+        ),
     },
     {
         "domanda": (
@@ -466,29 +627,29 @@ DOMANDE_ESEMPIO = [
         "risposta": True,
         "spiegazione": (
             "Sì. Gli ordini degli agenti prevalgono sulle altre "
-            "segnalazioni stradali, secondo le regole del Codice."
-        )
-    }
+            "segnalazioni stradali, secondo le regole del codice."
+        ),
+    },
 ]
 
 
 # ============================================================
-# SIDEBAR
+# sidebar
 # ============================================================
 
-st.sidebar.title("⚙️ Impostazioni")
+st.sidebar.title("⚙️ impostazioni")
 
 livello = st.sidebar.selectbox(
     "Livello di italiano",
-    ["A1 - Principiante", "A2 - Base"],
-    index=0
+    ["A1 - principiante", "A2 - base"],
+    index=0,
 )
 
 livello_ai = "A1" if livello.startswith("A1") else "A2"
 
 provider = st.sidebar.selectbox(
     "Scegli il servizio AI",
-    ["Nessuno - Solo modalità locale", "Gemini", "ChatGPT"]
+    ["Nessuno - solo modalità locale", "Gemini", "ChatGPT"],
 )
 
 api_key = ""
@@ -497,14 +658,13 @@ if provider == "Gemini":
     api_key = st.sidebar.text_input(
         "Chiave API Gemini",
         type="password",
-        help="Inserisci la tua chiave API Google AI Studio."
+        help="Inserisci la tua chiave API google AI studio.",
     )
-
 elif provider == "ChatGPT":
     api_key = st.sidebar.text_input(
         "Chiave API OpenAI",
         type="password",
-        help="Inserisci la tua chiave API OpenAI."
+        help="Inserisci la tua chiave API OpenAI.",
     )
 
 st.sidebar.divider()
@@ -521,7 +681,7 @@ st.sidebar.caption(
 
 
 # ============================================================
-# FUNZIONE PER MOSTRARE IL GLOSSARIO
+# funzione per mostrare il glossario
 # ============================================================
 
 def mostra_glossario(termini):
@@ -531,37 +691,32 @@ def mostra_glossario(termini):
 
     for termine in termini:
         dati = GLOSSARIO_A1_A2[termine]
-
         with st.expander(f"📘 {termine}"):
-
             st.write("**Spiegazione facile:**")
             st.write(dati["semplice"])
-
             with st.expander("Leggi la spiegazione completa"):
                 st.write(dati["tecnico"])
 
 
 # ============================================================
-# TABS PRINCIPALI
+# tabs principali
 # ============================================================
 
 tab_quiz, tab_simplify, tab_glossario = st.tabs(
     [
-        "📝 Quiz guidato",
-        "🔄 Semplifica una frase",
-        "📚 Glossario"
+        "📝 quiz guidato",
+        "🔄 semplifica una frase",
+        "📚 glossario",
     ]
 )
 
 
 # ============================================================
-# TAB 1 - QUIZ GUIDATO
+# tab 1 - quiz guidato
 # ============================================================
 
 with tab_quiz:
-
     st.header("Quiz guidato")
-
     st.write(
         "Leggi la domanda e scegli se è vera oppure falsa. "
         "Puoi anche chiedere una spiegazione più semplice."
@@ -574,37 +729,26 @@ with tab_quiz:
         st.session_state.risposte_quiz = {}
 
     indice = st.session_state.indice_quiz
-
     domanda_corrente = DOMANDE_ESEMPIO[indice]
 
-    st.progress(
-        (indice + 1) / len(DOMANDE_ESEMPIO)
-    )
-
-    st.caption(
-        f"Domanda {indice + 1} di {len(DOMANDE_ESEMPIO)}"
-    )
-
+    st.progress((indice + 1) / len(DOMANDE_ESEMPIO))
+    st.caption(f"Domanda {indice + 1} di {len(DOMANDE_ESEMPIO)}")
     st.subheader(domanda_corrente["domanda"])
 
     risposta = st.radio(
         "La risposta è:",
         ["Vero", "Falso"],
         key=f"risposta_{indice}",
-        horizontal=True
+        horizontal=True,
     )
 
     if st.button("Controlla risposta", key=f"controlla_{indice}"):
-
         risposta_utente = risposta == "Vero"
-
         if risposta_utente == domanda_corrente["risposta"]:
-            st.success("✅ Risposta corretta!")
+            st.success("✅ risposta corretta!")
         else:
-            st.error("❌ Risposta non corretta.")
-
+            st.error("❌ risposta non corretta.")
         st.info(domanda_corrente["spiegazione"])
-
         st.session_state.risposte_quiz[indice] = (
             risposta_utente == domanda_corrente["risposta"]
         )
@@ -613,8 +757,8 @@ with tab_quiz:
 
     with col1:
         if st.button(
-            "⬅️ Domanda precedente",
-            disabled=(indice == 0)
+            "⬅️ domanda precedente",
+            disabled=(indice == 0),
         ):
             st.session_state.indice_quiz -= 1
             st.rerun()
@@ -622,7 +766,7 @@ with tab_quiz:
     with col2:
         if st.button(
             "Domanda successiva ➡️",
-            disabled=(indice == len(DOMANDE_ESEMPIO) - 1)
+            disabled=(indice == len(DOMANDE_ESEMPIO) - 1),
         ):
             st.session_state.indice_quiz += 1
             st.rerun()
@@ -633,62 +777,43 @@ with tab_quiz:
         st.rerun()
 
     if len(st.session_state.risposte_quiz) == len(DOMANDE_ESEMPIO):
-
-        corrette = sum(
-            st.session_state.risposte_quiz.values()
-        )
-
+        corrette = sum(st.session_state.risposte_quiz.values())
         st.divider()
         st.subheader("Risultato finale")
-
-        st.metric(
-            "Risposte corrette",
-            f"{corrette}/{len(DOMANDE_ESEMPIO)}"
-        )
+        st.metric("Risposte corrette", f"{corrette}/{len(DOMANDE_ESEMPIO)}")
 
     st.divider()
-
     st.subheader("Vuoi semplificare questa domanda?")
 
     if st.button("Semplifica la domanda del quiz"):
-
         testo_quiz = domanda_corrente["domanda"]
 
-        if provider == "Nessuno - Solo modalità locale":
-
+        if provider == "Nessuno - solo modalità locale":
             risultato_locale = semplifica_frase_locale(testo_quiz)
-
             st.markdown("**Domanda in italiano semplice:**")
             st.write(risultato_locale)
-
             termini = trova_termini_nel_testo(testo_quiz)
             mostra_glossario(termini)
 
         elif not api_key:
-
             st.warning("Inserisci la chiave API nella barra laterale.")
 
         else:
-
             with st.spinner("Sto semplificando la domanda..."):
-
                 risultato_ai, errore = semplifica_con_ai(
                     testo_quiz,
                     provider,
                     api_key,
-                    livello_ai
+                    livello_ai,
                 )
 
             if errore:
                 st.error(errore)
-
             else:
-
                 st.markdown("**Domanda in italiano semplice:**")
                 st.write(risultato_ai["italiano_semplice"])
 
                 st.markdown("**Parole difficili:**")
-
                 for parola in risultato_ai["parole_trappola"]:
                     st.write(
                         f"• **{parola.get('parola', '')}**: "
@@ -703,145 +828,118 @@ with tab_quiz:
 
 
 # ============================================================
-# TAB 2 - SEMPLIFICA UNA FRASE
+# tab 2 - semplifica una frase
 # ============================================================
 
 with tab_simplify:
-
     st.header("Semplifica una frase")
-
     st.write(
-        "Incolla una domanda o una frase del Codice della Strada. "
-        "L'app ti aiuterà a capirla."
+        "Incolla o condividi qui una domanda del codice della strada. "
+        "Se attivi Gemini o ChatGPT nella barra laterale, "
+        "l'app può spiegare anche frasi nuove e complesse."
     )
+
+    testo_iniziale = ""
+    if "testo" in st.query_params:
+        testo_iniziale = str(st.query_params["testo"])
 
     testo_utente = st.text_area(
         "Inserisci qui la domanda originale:",
+        value=testo_iniziale,
         height=160,
         placeholder=(
-            "Esempio: In prossimità di un'intersezione "
+            "Esempio: in prossimità di un'intersezione "
             "il conducente deve moderare la velocità?"
-        )
+        ),
     )
 
     if st.button("Semplifica il testo", type="primary"):
-
         if not testo_utente.strip():
-
             st.warning("Prima inserisci una frase.")
 
-        elif provider == "Nessuno - Solo modalità locale":
-
+        elif provider == "Nessuno - solo modalità locale":
             risultato_locale = semplifica_frase_locale(testo_utente)
-
             st.subheader("Versione semplificata")
             st.write(risultato_locale)
-
             st.caption(
                 "Questa è una semplificazione automatica di base. "
-                "Non sostituisce una spiegazione completa."
+                "Per domande nuove o complesse seleziona Gemini o ChatGPT "
+                "nella barra laterale."
             )
-
             st.subheader("Parole da conoscere")
-
             termini = trova_termini_nel_testo(testo_utente)
             mostra_glossario(termini)
 
         elif not api_key:
-
             st.warning(
                 "Inserisci la chiave API del servizio scelto "
                 "nella barra laterale."
             )
 
         else:
-
             with st.spinner(
                 f"Sto riscrivendo il testo al livello {livello_ai}..."
             ):
-
                 risultato_ai, errore = semplifica_con_ai(
                     testo_utente,
                     provider,
                     api_key,
-                    livello_ai
+                    livello_ai,
                 )
 
             if errore:
-
                 st.error(errore)
-
             else:
-
                 st.subheader("Versione in italiano semplice")
-
                 st.success(risultato_ai["italiano_semplice"])
 
                 st.divider()
-
-                st.subheader("📖 Parole difficili")
-
+                st.subheader("📖 parole difficili")
                 parole = risultato_ai["parole_trappola"]
-
                 if parole:
-
                     for parola in parole:
-
-                        with st.expander(
-                            parola.get("parola", "Parola")
-                        ):
-                            st.write(
-                                parola.get("spiegazione", "")
-                            )
-
+                        with st.expander(parola.get("parola", "Parola")):
+                            st.write(parola.get("spiegazione", ""))
                 else:
                     st.write("Non ci sono parole difficili da spiegare.")
 
                 st.divider()
-
-                st.subheader("⚠️ Attenzione a")
+                st.subheader("⚠️ attenzione a")
                 st.write(risultato_ai["attenzione_a"])
 
                 st.divider()
-
-                st.subheader("🚘 Esempio pratico")
+                st.subheader("🚘 esempio pratico")
                 st.write(risultato_ai["esempio_pratico"])
 
                 st.divider()
-
-                st.subheader("📚 Glossario collegato")
-
+                st.subheader("📚 glossario collegato")
                 termini = trova_termini_nel_testo(testo_utente)
                 mostra_glossario(termini)
 
                 st.info(
                     "Confronta sempre questa spiegazione con "
-                    "il testo originale del Codice della Strada."
+                    "il testo originale del codice della strada."
                 )
 
 
 # ============================================================
-# TAB 3 - GLOSSARIO
+# tab 3 - glossario
 # ============================================================
 
 with tab_glossario:
-
-    st.header("Glossario del Codice della Strada")
-
+    st.header("Glossario del codice della strada")
     st.write(
-        "Qui trovi alcune parole difficili spiegate "
+        "Qui trovi le parole del codice della strada spiegate "
         "con un italiano semplice."
     )
 
     ricerca = st.text_input(
         "Cerca una parola:",
-        placeholder="Esempio: precedenza"
+        placeholder="Esempio: precedenza, corsia, dosso",
     )
 
     termini_disponibili = list(GLOSSARIO_A1_A2.keys())
-
     if ricerca.strip():
-
         termini_disponibili = [
             termine
             for termine in termini_disponibili
@@ -849,33 +947,26 @@ with tab_glossario:
         ]
 
     if termini_disponibili:
-
         for termine in termini_disponibili:
-
             dati = GLOSSARIO_A1_A2[termine]
-
             with st.expander(f"📘 {termine}"):
-
                 st.markdown("**Spiegazione facile:**")
                 st.write(dati["semplice"])
-
                 with st.expander("Leggi la spiegazione completa"):
                     st.write(dati["tecnico"])
-
     else:
-
         st.warning("Nessuna parola trovata.")
 
 
 # ============================================================
-# AVVISO FINALE
+# avviso finale
 # ============================================================
 
 st.divider()
 
 st.caption(
-    "⚠️ Questa applicazione è uno strumento di supporto "
+    "⚠️ questa applicazione è uno strumento di supporto "
     "allo studio. Le semplificazioni non sostituiscono "
-    "il testo ufficiale del Codice della Strada, "
+    "il testo ufficiale del codice della strada, "
     "il manuale di teoria o le spiegazioni dell'insegnante."
 )
