@@ -944,7 +944,7 @@ with tab_glossario:
         ]
     mostra_glossario(termini_disponibili)
 
-.....................
+
 
 [
   {
